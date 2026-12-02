@@ -1,0 +1,11 @@
+.camera-section {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #eee;
+}
+
+.error-msg {
+  margin-top: 8px;
+  color: #d9534f;
+  font-weight: 500;
+}

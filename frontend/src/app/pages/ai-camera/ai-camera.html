@@ -1,0 +1,35 @@
+<div class="page-content">
+  <!-- HEADER -->
+  <section class="page-intro" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h2>Giám sát an toàn bằng AI</h2>
+      <p>
+        Hệ thống nhận diện hành động uống nước thời gian thực (MEDISENSE).
+      </p>
+    </div>
+    
+    <!-- Nút bấm mở trực tiếp trang FastAPI ở port 8000 -->
+    <a href="http://localhost:8000/api/drink/" target="_blank" class="primary-button" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+      <app-icon name="camera" />
+      Đi đến trang camera AI (FastAPI)
+    </a>
+  </section>
+
+  <!-- TRỰC TIẾP CAMERA AI -->
+  <section class="ai-grid" style="grid-template-columns: 1fr;">
+    <article class="panel ai-feed">
+      <div class="panel-head">
+        <h2>Trực tiếp Camera AI</h2>
+      </div>
+
+      <div class="camera-feed large" style="text-align: center; background: #000; border-radius: 8px; overflow: hidden; padding: 10px;">
+        <!-- Nhúng trực tiếp luồng stream từ backend FastAPI -->
+        <img 
+          src="http://localhost:8000/api/drink/video_feed" 
+          alt="AI Camera Stream" 
+          style="width: 100%; max-width: 960px; height: auto; display: block; margin: 0 auto; border-radius: 6px;"
+        />
+      </div>
+    </article>
+  </section>
+</div>

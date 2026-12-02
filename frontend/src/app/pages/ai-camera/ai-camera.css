@@ -1,0 +1,120 @@
+/* KHUNG VIDEO TRỰC TIẾP */
+.camera-feed.large {
+  position: relative;
+  background: #000;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.live-video {
+  width: 100%;
+  height: 500px;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+
+/* HEADER LỊCH SỬ */
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.page-size-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* GRID LỊCH SỬ ẢNH */
+.event-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.event-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #eee;
+}
+
+.image-link {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.history-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-check {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* PHÂN TRANG */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 20px;
+}
+
+.page-nav-btn {
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.page-ellipsis {
+  padding: 0 6px;
+}
+
+.page-num-btn {
+  min-width: 36px;
+  padding: 6px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.page-num-btn.active {
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+}

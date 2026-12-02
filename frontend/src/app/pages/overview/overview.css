@@ -1,0 +1,387 @@
+.welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Nút PDF: dùng chung kích thước .primary-button, chỉ đổi màu nền */
+.pdf-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  border: 0;
+  color: #fff;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.pdf-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.pdf-btn:disabled,
+.view-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pdf-btn.loading:disabled,
+.view-btn.loading:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+.pdf-btn.done {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(100, 116, 139, 0.35);
+  border-top-color: currentColor;
+  animation: spin 0.7s linear infinite;
+}
+
+.pdf-btn .spinner {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Ô Hỏi AI tùy biến thay thế */
+.ai-card {
+  background: linear-gradient(
+    135deg,
+    rgba(37, 99, 235, 0.05) 0%,
+    rgba(124, 58, 237, 0.08) 100%
+  );
+  border: 1px dashed rgba(37, 99, 235, 0.3);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ai-card:hover {
+  border-color: #2563eb;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.1);
+}
+
+.ai-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ai-icon-wrap {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  color: #fff;
+}
+
+.ai-badge {
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563eb;
+}
+
+.ai-card-body h3 {
+  margin: 8px 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.ai-card-body p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+.ai-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2563eb;
+}
+
+/* Bác sĩ AI */
+.doctor-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.doctor-orb {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-badge i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.doctor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.advice {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-left: 4px solid #2563eb;
+  background: rgba(100, 116, 139, 0.08);
+}
+
+.advice b {
+  font-size: 14px;
+}
+
+.advice small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+.doctor-note {
+  margin-top: 12px;
+  font-size: 11.5px;
+  opacity: 0.6;
+}
+
+/* Tab Bác sĩ AI / Hướng dẫn */
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(100, 116, 139, 0.12);
+}
+
+.tabs button {
+  flex: 1;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  background: transparent;
+  opacity: 0.7;
+}
+
+.tabs button.active {
+  background: #fff;
+  color: #2563eb;
+  opacity: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+  max-height: 330px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.guide-step {
+  display: flex;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(100, 116, 139, 0.08);
+}
+
+.guide-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: #2563eb;
+}
+
+.guide-step b {
+  font-size: 14px;
+}
+
+.guide-step small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+
+.guide-tip {
+  color: #2563eb;
+  opacity: 1 !important;
+}
+
+/* Cửa sổ xem trước PDF */
+.pdf-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(920px, 94vw);
+  height: 88vh;
+  background: #fff;
+  color: #111;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.pdf-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pdf-modal-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.pdf-modal-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.pdf-modal iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #e2e8f0;
+}
+
+/* ===== VÙNG BÁO CÁO PDF ===== */
+.pdf-report-area {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 800px;
+  background: #fff;
+  padding: 28px;
+  color: #111;
+  font-family: sans-serif;
+}
+
+.pdf-title {
+  margin: 0 0 4px;
+}
+
+.pdf-subtitle {
+  margin: 0 0 16px;
+  color: #64748b;
+}
+
+.pdf-section-title {
+  margin: 16px 0 8px;
+}
+
+.pdf-advice-heading {
+  margin-top: 20px;
+}
+
+.pdf-guide-item {
+  display: flex;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border-radius: 8px;
+}
+
+.pdf-guide-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  text-align: center;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.pdf-guide-desc {
+  margin: 4px 0 0;
+}
+
+.pdf-guide-tip {
+  margin: 6px 0 0;
+  color: #2563eb;
+  font-size: 13px;
+}
+
+.pdf-advice-item {
+  padding: 10px 14px;
+  margin: 10px 0;
+  background: #f8fafc;
+  border-radius: 6px;
+}
+
+.pdf-advice-content {
+  margin: 6px 0 0;
+}
+
+.pdf-footer-note {
+  margin: 20px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}

@@ -1,0 +1,134 @@
+<div class="page-content">
+  <section class="page-intro">
+    <div>
+      <h2>Hồ sơ & thiết bị</h2>
+      <p>Quản lý khuôn mặt, thông tin cá nhân và thiết bị IoT.</p>
+    </div>
+  </section>
+
+  <section class="account-grid">
+    <!-- THÔNG TIN CÁ NHÂN -->
+    <article class="panel profile-card">
+      <div class="big-avatar">
+        {{ auth.user()?.name?.slice(0, 2)?.toUpperCase() }}
+      </div>
+      <h2>{{ auth.user()?.name }}</h2>
+      <p>{{ auth.user()?.email }}</p>
+    </article>
+
+    <!-- ĐĂNG KÝ KHUÔN MẶT -->
+    <article class="panel">
+      <h2>Đăng ký khuôn mặt</h2>
+
+      <!-- CAMERA -->
+      <div class="camera-section">
+        <p>Chụp toàn diện khuôn mặt (4 góc: thẳng, trái, phải, lên/xuống):</p>
+        <button class="primary-button" (click)="showCameraModal.set(true)">
+          <app-icon name="video" />
+          Mở Camera chụp 4 góc mặt
+        </button>
+      </div>
+
+      <!-- CAMERA MODAL -->
+      @if (showCameraModal()) {
+        <app-face-camera
+          (complete)="onCaptureComplete($event)"
+          (close)="showCameraModal.set(false)"
+        />
+      }
+
+      <!-- JSON THỦ CÔNG -->
+      <p>Hoặc dán JSON embedding thủ công:</p>
+      <textarea
+        class="area"
+        rows="3"
+        [(ngModel)]="faceJson"
+        placeholder="Dán chuỗi JSON..."
+      ></textarea>
+
+      <br />
+
+      <button class="primary-button" (click)="registerFace()">
+        <app-icon name="video" />
+        Gửi dữ liệu khuôn mặt
+      </button>
+
+      @if (faceMsg()) {
+        <p class="error-msg">
+          {{ faceMsg() }}
+        </p>
+      }
+    </article>
+  </section>
+
+  <!-- MCU + CAMERA -->
+  <section class="device-grid">
+    <!-- THIẾT BỊ MCU -->
+    <article class="panel">
+      <h2>Thiết bị MCU</h2>
+
+      @for (m of mcus(); track m.mcuId) {
+        <div class="dev-line">
+          <span>
+            <b>{{ m.mcuId }}</b>
+            <small>
+              {{ m.location }} · {{ m.status ? 'Online' : 'Offline' }}
+            </small>
+          </span>
+
+          <button (click)="delMcu(m)">
+            <app-icon name="trash" [size]="14" />
+          </button>
+        </div>
+      }
+
+      <div class="inline-form">
+        <input
+          placeholder="MAC (AA:BB:..)"
+          [(ngModel)]="mcuForm.mcuId"
+        />
+        <input
+          placeholder="Vị trí"
+          [(ngModel)]="mcuForm.location"
+        />
+        <button class="primary-button" (click)="addMcu()">
+          <app-icon name="plus" />
+        </button>
+      </div>
+    </article>
+
+    <!-- THIẾT BỊ CAMERA -->
+    <article class="panel">
+      <h2>Camera</h2>
+
+      @for (c of cameras(); track c.cameraId) {
+        <div class="dev-line">
+          <span>
+            <b>{{ c.cameraId }}</b>
+            <small>
+              {{ c.location }} · {{ c.status ? 'Online' : 'Offline' }}
+            </small>
+          </span>
+
+          <button (click)="delCam(c)">
+            <app-icon name="trash" [size]="14" />
+          </button>
+        </div>
+      }
+
+      <div class="inline-form">
+        <input
+          placeholder="CAM_001"
+          [(ngModel)]="camForm.cameraId"
+        />
+        <input
+          placeholder="Vị trí"
+          [(ngModel)]="camForm.location"
+        />
+        <button class="primary-button" (click)="addCam()">
+          <app-icon name="plus" />
+        </button>
+      </div>
+    </article>
+  </section>
+</div>

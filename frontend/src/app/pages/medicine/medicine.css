@@ -1,0 +1,139 @@
+.intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Dùng chung kích thước với .primary-button, chỉ đổi màu nền */
+.pdf-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  border: 0;
+  color: #fff;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.pdf-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.pdf-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pdf-btn.loading:disabled {
+  cursor: progress;
+  opacity: 1;
+}
+
+.pdf-btn.done {
+  background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== VÙNG BÁO CÁO PDF ===== */
+.pdf-report-area {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 800px;
+  background: #fff;
+  padding: 28px;
+  color: #111;
+  font-family: sans-serif;
+}
+
+.pdf-title {
+  margin: 0 0 4px;
+}
+
+.pdf-subtitle {
+  margin: 0 0 16px;
+  color: #64748b;
+}
+
+.pdf-summary-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.pdf-summary-box {
+  flex: 1;
+  padding: 12px;
+  background: #f1f5f9;
+  border-radius: 8px;
+}
+
+.pdf-summary-box small {
+  color: #64748b;
+}
+
+.pdf-summary-box b {
+  font-size: 20px;
+}
+
+.pdf-section-title {
+  margin: 16px 0 8px;
+}
+
+.pdf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.pdf-table thead tr {
+  background: #2563eb;
+  color: #fff;
+  text-align: left;
+}
+
+.pdf-table th,
+.pdf-table td {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+}
+
+.pdf-table tbody tr {
+  background: #ffffff;
+}
+
+.pdf-table tbody tr.alt-row {
+  background: #f8fafc;
+}
+
+.pdf-table .nowrap {
+  white-space: nowrap;
+}
+
+.pdf-table .expiring-text {
+  color: #dc2626;
+}
+
+.pdf-table .note-cell {
+  color: #475569;
+}
+
+.pdf-footer-note {
+  margin: 20px 0 0;
+  color: #64748b;
+  font-size: 12px;
+}

@@ -1,0 +1,215 @@
+<div class="page-content">
+  <section class="page-intro">
+    <div>
+      <h2>Quản lý thuốc</h2>
+      <p>Theo dõi lịch uống và hạn sử dụng.</p>
+    </div>
+
+    <div class="intro-actions">
+      <button
+        class="primary-button pdf-btn"
+        [class.done]="done()"
+        [class.loading]="exporting()"
+        [disabled]="exporting() || !meds().length"
+        (click)="exportPdf()"
+      >
+        @if (exporting()) {
+          <i class="spinner"></i>
+        } @else if (done()) {
+          ✓
+        } @else {
+          <app-icon name="download" />
+        }
+        {{ exporting() ? 'Đang tạo...' : done() ? 'Đã xuất' : 'Xuất PDF' }}
+      </button>
+
+      <button class="primary-button" (click)="open()">
+        <app-icon name="plus" />
+        Thêm thuốc
+      </button>
+    </div>
+  </section>
+
+  <div class="summary-row">
+    <article class="summary-card">
+      <span>Thuốc đang dùng</span>
+      <b>{{ meds().length }}</b>
+      <small>loại thuốc</small>
+    </article>
+
+    <article class="summary-card">
+      <span>Sắp hết hạn (30 ngày)</span>
+      <b>{{ expiring() }}</b>
+      <small>cần kiểm tra</small>
+    </article>
+
+    <article class="summary-card">
+      <span>Liều kế tiếp</span>
+      <b>{{ next() }}</b>
+      <small>hôm nay</small>
+    </article>
+  </div>
+
+  <article class="panel table-panel">
+    <div class="table-toolbar">
+      <label class="search table-search">
+        <app-icon name="search" />
+        <input
+          [ngModel]="query()"
+          (ngModelChange)="query.set($event)"
+          placeholder="Tìm tên thuốc..."
+        />
+      </label>
+    </div>
+
+    <div class="medicine-table">
+      <div class="table-row table-header">
+        <span>THUỐC</span>
+        <span>LIỀU</span>
+        <span>GIỜ UỐNG</span>
+        <span>HẠN DÙNG</span>
+        <span></span>
+      </div>
+
+      @for (m of filtered(); track m.id) {
+        <div class="table-row">
+          <span class="med-name">
+            <i class="blue"><app-icon name="pill" /></i>
+            <span>
+              <b>{{ m.name }}</b>
+              <small>{{ m.description }}</small>
+            </span>
+          </span>
+
+          <span><b>{{ m.dosageQuantity }} viên</b></span>
+
+          <span>
+            {{ m.dosageTime.slice(0, 5) }}
+            @if (m.endTime) {
+              – {{ m.endTime.slice(0, 5) }}
+            }
+          </span>
+
+          <span>
+            <b>{{ m.expiryDate }}</b>
+            @if (isExpiring(m)) {
+              <small class="low">Sắp hết hạn</small>
+            }
+          </span>
+
+          <span class="row-actions">
+            <button (click)="open(m)">
+              <app-icon name="edit" />
+            </button>
+            <button (click)="remove(m)">
+              <app-icon name="trash" />
+            </button>
+          </span>
+        </div>
+      }
+    </div>
+  </article>
+
+  <!-- MODAL THÊM / SỬA THUỐC -->
+  @if (show()) {
+    <div class="modal-backdrop" (click)="show.set(false)">
+      <div class="modal" (click)="$event.stopPropagation()">
+        <h2>{{ editing ? 'Sửa thuốc' : 'Thêm thuốc' }}</h2>
+
+        <label class="field">
+          <span>Tên thuốc</span>
+          <input [(ngModel)]="f.name" />
+        </label>
+
+        <label class="field">
+          <span>Số viên mỗi lần</span>
+          <input type="number" [(ngModel)]="f.dosageQuantity" />
+        </label>
+
+        <label class="field">
+          <span>Giờ uống</span>
+          <input type="time" [(ngModel)]="f.dosageTime" />
+        </label>
+
+        <label class="field">
+          <span>Giờ kết thúc</span>
+          <input type="time" [(ngModel)]="f.endTime" />
+        </label>
+
+        <label class="field">
+          <span>Hạn sử dụng</span>
+          <input type="date" [(ngModel)]="f.expiryDate" />
+        </label>
+
+        <label class="field">
+          <span>Ghi chú</span>
+          <input [(ngModel)]="f.description" />
+        </label>
+
+        <div class="btn-row">
+          <button class="filter-button" (click)="show.set(false)">Hủy</button>
+          <button class="primary-button" (click)="save()">Lưu</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Vùng báo cáo PDF (ẩn khỏi màn hình, vẫn chụp được) -->
+  <section #reportArea class="pdf-report-area">
+    <h2 class="pdf-title">LỊCH UỐNG THUỐC</h2>
+    <p class="pdf-subtitle">Ngày xuất: {{ today }}</p>
+
+    <div class="pdf-summary-row">
+      <div class="pdf-summary-box">
+        <small>Thuốc đang dùng</small><br />
+        <b>{{ meds().length }} loại</b>
+      </div>
+      <div class="pdf-summary-box">
+        <small>Sắp hết hạn (30 ngày)</small><br />
+        <b>{{ expiring() }}</b>
+      </div>
+      <div class="pdf-summary-box">
+        <small>Liều kế tiếp</small><br />
+        <b>{{ next() }}</b>
+      </div>
+    </div>
+
+    <h3 class="pdf-section-title">Lịch uống trong ngày</h3>
+    <table class="pdf-table">
+      <thead>
+        <tr>
+          <th>Giờ uống</th>
+          <th>Thuốc</th>
+          <th>Liều</th>
+          <th>Hạn dùng</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of schedule(); track m.id; let i = $index) {
+          <tr [class.alt-row]="i % 2 === 1">
+            <td class="nowrap">
+              <b>{{ m.dosageTime.slice(0, 5) }}</b>
+              @if (m.endTime) {
+                – {{ m.endTime.slice(0, 5) }}
+              }
+            </td>
+            <td><b>{{ m.name }}</b></td>
+            <td class="nowrap">{{ m.dosageQuantity }} viên</td>
+            <td class="nowrap" [class.expiring-text]="isExpiring(m)">
+              {{ m.expiryDate }}
+              @if (isExpiring(m)) {
+                <br /><small>Sắp hết hạn</small>
+              }
+            </td>
+            <td class="note-cell">{{ m.description }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <p class="pdf-footer-note">
+      Lưu ý: uống thuốc đúng giờ, không tự ý bỏ liều hoặc uống gấp đôi. Không dùng thuốc đã quá hạn.
+    </p>
+  </section>
+</div>

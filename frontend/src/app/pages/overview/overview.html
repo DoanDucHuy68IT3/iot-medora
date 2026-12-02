@@ -1,0 +1,229 @@
+<div class="page-content">
+  <section class="welcome">
+    <div>
+      <h2>Xin chào, {{ auth.user()?.name }}</h2>
+      <p>Dữ liệu được đồng bộ từ {{ mcus().length }} thiết bị MCU.</p>
+    </div>
+
+    <div class="welcome-actions">
+      <span class="all-good">
+        <app-icon name="check" /> {{ logs().length }} bản ghi cảm biến
+      </span>
+
+      <button
+        class="filter-button view-btn"
+        [class.loading]="busy() === 'preview'"
+        [disabled]="!!busy()"
+        (click)="openPreview()"
+      >
+        @if (busy() === 'preview') {
+          <i class="spinner"></i>
+        } @else {
+          <app-icon name="search" />
+        }
+        {{ busy() === 'preview' ? 'Đang tạo...' : 'Xem PDF' }}
+      </button>
+
+      <button
+        class="primary-button pdf-btn"
+        [class.done]="done()"
+        [class.loading]="busy() === 'export'"
+        [disabled]="!!busy()"
+        (click)="exportPdf()"
+      >
+        @if (busy() === 'export') {
+          <i class="spinner"></i>
+        } @else if (done()) {
+          ✓
+        } @else {
+          <app-icon name="download" />
+        }
+        {{ busy() === 'export' ? 'Đang tạo...' : done() ? 'Đã xuất' : 'Xuất PDF' }}
+      </button>
+    </div>
+  </section>
+
+  <section class="metrics">
+    <app-metric-card
+      title="Nhiệt độ"
+      [value]="last()?.temperature ?? null"
+      unit="°C"
+      icon="activity"
+      color="orange"
+      [series]="t()"
+    />
+    <app-metric-card
+      title="Độ ẩm"
+      [value]="last()?.humidity ?? null"
+      unit="%"
+      icon="drop"
+      color="blue"
+      [series]="h()"
+    />
+
+    <!-- Ô Hỏi AI thay thế nhịp tim -->
+    <div class="ai-card" routerLink="/chat">
+      <div class="ai-card-head">
+        <div class="ai-icon-wrap">
+          <app-icon name="activity" />
+        </div>
+        <span class="status-badge ai-badge">Trợ lý 24/7</span>
+      </div>
+      <div class="ai-card-body">
+        <h3>Hỏi Trợ lý AI</h3>
+        <p>Giải đáp thắc mắc về liều dùng thuốc, sức khỏe và thiết bị.</p>
+      </div>
+      <div class="ai-card-footer">
+        <span>Bắt đầu trò chuyện</span>
+        <app-icon name="chevron" [size]="14" />
+      </div>
+    </div>
+  </section>
+
+  <section class="overview-grid">
+    <article class="panel doctor-panel">
+      <div class="panel-head">
+        <div class="doctor-head">
+          <span class="doctor-orb">
+            <app-icon name="activity" />
+          </span>
+          <div>
+            <h2>Bác sĩ AI</h2>
+            <p>Phân tích từ số liệu mới nhất</p>
+          </div>
+        </div>
+        <span
+          class="status-badge"
+          [style.background]="statusColor() + '1a'"
+          [style.color]="statusColor()"
+        >
+          <i [style.background]="statusColor()"></i>{{ statusText() }}
+        </span>
+      </div>
+
+      <div class="tabs">
+        <button [class.active]="tab() === 'doctor'" (click)="tab.set('doctor')">
+          Lời khuyên
+        </button>
+        <button [class.active]="tab() === 'guide'" (click)="tab.set('guide')">
+          Hướng dẫn sử dụng
+        </button>
+      </div>
+
+      @if (tab() === 'doctor') {
+        <div class="doctor-list">
+          @for (a of advice().slice(0, 4); track $index) {
+            <div class="advice" [style.border-left-color]="levelColor[a.level]">
+              <b>{{ a.title }}</b>
+              <small>{{ a.content }}</small>
+            </div>
+          }
+        </div>
+        <p class="doctor-note">
+          Gợi ý tham khảo, không thay thế chẩn đoán của bác sĩ.
+        </p>
+      } @else {
+        <div class="guide-list">
+          @for (g of guide; track $index; let i =$index) {
+            <div class="guide-step">
+              <span class="guide-num">{{ i + 1 }}</span>
+              <div>
+                <b>{{ g.title }}</b>
+                <small>{{ g.description }}</small>
+                @if (g.tip) {
+                  <small class="guide-tip">Mẹo: {{ g.tip }}</small>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </article>
+
+    <article class="panel schedule-panel">
+      <div class="panel-head">
+        <div>
+          <h2>Lịch uống thuốc</h2>
+          <p>{{ meds().length }} loại thuốc</p>
+        </div>
+        <a class="text-button" routerLink="/medicine">
+          Xem tất cả <app-icon name="chevron" [size]="15" />
+        </a>
+      </div>
+
+      <div class="timeline">
+        @for (m of meds().slice(0, 4); track m.id) {
+          <div class="timeline-item">
+            <time>{{ m.dosageTime.slice(0, 5) }}</time>
+            <span class="timeline-dot"></span>
+            <div>
+              <b>{{ m.name }}</b>
+              <small>{{ m.dosageQuantity }} viên · {{ m.description }}</small>
+            </div>
+          </div>
+        }
+      </div>
+
+      <a class="add-outline" routerLink="/medicine">
+        <app-icon name="plus" /> Thêm lịch uống thuốc
+      </a>
+    </article>
+  </section>
+
+  <app-sensor-chart [logs]="logs()" />
+
+  <!-- Cửa sổ xem trước PDF (không cần xuất) -->
+  @if (previewUrl()) {
+    <div class="modal-backdrop" (click)="closePreview()">
+      <div class="pdf-modal" (click)="$event.stopPropagation()">
+        <div class="pdf-modal-head">
+          <h3>Xem trước hướng dẫn sử dụng</h3>
+          <div class="pdf-modal-actions">
+            <button class="primary-button pdf-btn" (click)="downloadPreview()">
+              <app-icon name="download" /> Tải xuống
+            </button>
+            <button class="filter-button" (click)="closePreview()">Đóng</button>
+          </div>
+        </div>
+        <iframe [src]="previewUrl()!" title="Xem trước PDF"></iframe>
+      </div>
+    </div>
+  }
+
+  <!-- Vùng báo cáo PDF (ẩn khỏi màn hình, vẫn chụp được) -->
+  <section #reportArea class="pdf-report-area">
+    <h2 class="pdf-title">HƯỚNG DẪN SỬ DỤNG PHẦN MỀM</h2>
+    <p class="pdf-subtitle">Ngày xuất: {{ today }}</p>
+
+    <h3 class="pdf-section-title">Các bước sử dụng</h3>
+    @for (g of guide; track $index; let i =$index) {
+      <div class="pdf-guide-item">
+        <div class="pdf-guide-num">{{ i + 1 }}</div>
+        <div>
+          <b>{{ g.title }}</b>
+          <p class="pdf-guide-desc">{{ g.description }}</p>
+          @if (g.tip) {
+            <p class="pdf-guide-tip">Mẹo: {{ g.tip }}</p>
+          }
+        </div>
+      </div>
+    }
+
+    <h3 class="pdf-section-title pdf-advice-heading">
+      Lời khuyên của Bác sĩ AI · {{ statusText() }}
+    </h3>
+    @for (a of advice(); track $index) {
+      <div
+        class="pdf-advice-item"
+        [style.border-left]="'5px solid ' + levelColor[a.level]"
+      >
+        <b>[{{ levelLabel[a.level] }}] {{ a.title }}</b>
+        <p class="pdf-advice-content">{{ a.content }}</p>
+      </div>
+    }
+
+    <p class="pdf-footer-note">
+      Gợi ý mang tính tham khảo, không thay thế chẩn đoán của bác sĩ.
+    </p>
+  </section>
+</div>
