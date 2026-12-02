@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MEDORA AI - Uống thuốc</title>
+    <link rel="stylesheet" href="/api/drink/drink.css" />
+</head>
+<body>
+    <div class="medora-layout">
+        <aside class="medora-sidebar">
+            <div>
+                <div class="brand-logo">
+                    <span class="logo-dot"></span>
+                    <div>
+                        <h2>MEDORA AI</h2>
+                        <span>Vision Monitoring</span>
+                    </div>
+                </div>
+                <div class="nav-section-title">Chế độ AI Camera</div>
+                <nav class="sidebar-nav">
+                    <a href="/api/drink/" class="nav-link active-drink">
+                        <span class="nav-icon">💊</span>
+                        <div><div>Giám sát Uống thuốc</div><small class="nav-sub">Model: drink.pt (Đang bật)</small></div>
+                    </a>
+                    <a onclick="switchMode('/api/falling/')" class="nav-link">
+                        <span class="nav-icon">🚨</span>
+                        <div><div>Cảnh báo Té ngã</div><small class="nav-sub">Model: falling.pt</small></div>
+                    </a>
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <a onclick="switchMode('http://localhost:4200')" href="javascript:void(0)" class="back-dashboard">← Quay về Dashboard</a>
+            </div>
+        </aside>
+
+        <main class="medora-main">
+            <div class="medora-wrapper">
+                <header class="medora-header">
+                    <div class="header-title">
+                        <span class="badge-pulse"></span>
+                        <h1>MEDORA DRINK MONITORING</h1>
+                        <span class="sub-title">YOLOv11 Person + Drink Verification</span>
+                    </div>
+                    <span id="status-badge" class="status-badge">Đang giám sát</span>
+                </header>
+
+                <div class="medora-grid">
+                    <section class="medora-card" style="margin-bottom: 0;">
+                        <div class="card-header"><h2>Trực Tiếp Camera</h2><span class="cam-id">DRINK.PT</span></div>
+                        <div class="video-container"><img id="video-stream" src="/api/drink/video_feed" alt="Stream" /></div>
+                        <div class="cam-controls">
+                            <button class="btn-medora" onclick="startCam()">▶ Bật Camera</button>
+                            <button class="btn-medora danger" onclick="stopCam()">⏹ Tắt Camera</button>
+                        </div>
+                    </section>
+
+                    <section class="medora-card" style="margin-bottom: 0;">
+                        <div class="card-header"><h2>Trạng Thái Hệ Thống</h2></div>
+                        <div class="metrics-list">
+                            <div class="metric-item"><span class="label">Model hoạt động</span><span class="value highlight">drink.pt (ON)</span></div>
+                            <div class="metric-item"><span class="label">Bộ lọc khung hình</span><span id="frame-counter" class="value">0 / 8</span></div>
+                            <div class="metric-item"><span class="label">Trạng thái</span><span id="detect-status" class="value waiting">Đang quét...</span></div>
+                            <div class="metric-item"><span class="label">Tổng số lần uống</span><span id="total-count" class="value highlight">0</span></div>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="medora-card" style="margin-top: 24px;">
+                    <div class="card-header"><h2>Lịch Sử Đã Uống Thuốc</h2><span class="history-note">Lưu tự động</span></div>
+                    <div id="history-grid" class="history-grid"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+    <script src="/api/drink/drink.js"></script>
+</body>
+</html>

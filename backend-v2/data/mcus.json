@@ -1,0 +1,32 @@
+[
+  {
+    "mcuId": "1",
+    "userId": 0,
+    "location": "1",
+    "status": true
+  },
+  {
+    "mcuId": "mcu001",
+    "userId": 0,
+    "location": "1",
+    "status": true
+  },
+  {
+    "mcuId": "1",
+    "userId": 1,
+    "location": "1",
+    "status": true
+  },
+  {
+    "mcuId": "mcu001",
+    "userId": 1,
+    "location": "123",
+    "status": true
+  },
+  {
+    "mcuId": "mcu002",
+    "userId": 1,
+    "location": "1",
+    "status": true
+  }
+]

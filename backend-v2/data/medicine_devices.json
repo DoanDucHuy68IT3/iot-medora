@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "medicineId": 1,
+    "deviceId": "1",
+    "servoPin": 0
+  },
+  {
+    "id": 2,
+    "medicineId": 1,
+    "deviceId": "1",
+    "servoPin": 0
+  },
+  {
+    "id": 3,
+    "medicineId": 2,
+    "deviceId": "mcu001",
+    "servoPin": 1
+  },
+  {
+    "id": 4,
+    "medicineId": 2,
+    "deviceId": "mcu002",
+    "servoPin": 1
+  },
+  {
+    "id": 5,
+    "medicineId": 2,
+    "deviceId": "1",
+    "servoPin": 0
+  },
+  {
+    "id": 6,
+    "medicineId": 3,
+    "deviceId": "1",
+    "servoPin": 0
+  },
+  {
+    "id": 7,
+    "medicineId": 4,
+    "deviceId": "1",
+    "servoPin": 0
+  },
+  {
+    "id": 8,
+    "medicineId": 6,
+    "deviceId": "1",
+    "servoPin": 0
+  },
+  {
+    "id": 9,
+    "medicineId": 5,
+    "deviceId": "1",
+    "servoPin": 0
+  }
+]

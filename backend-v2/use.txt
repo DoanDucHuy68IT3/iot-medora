@@ -1,0 +1,28 @@
+for v in $(find ~/Downloads -name "activate" 2>/dev/null); do
+    venv_dir=$(dirname $(dirname $v))
+    echo "Đang kiểm tra: $venv_dir"
+    $venv_dir/bin/python -c "
+import sys
+fa, to, ui, cv = '❌', '❌', '❌', '❌'
+try:
+    import fastapi; fa = '✔'
+except: pass
+try:
+    import torch; to = '✔'
+except: pass
+try:
+    import uvicorn; ui = '✔'
+except: pass
+try:
+    import cv2; cv = '✔'
+except: pass
+print(f'  -> FastAPI: {fa} | Uvicorn: {ui} | Torch/AI: {to} | OpenCV: {cv}')
+"
+done
+
+
+cd ~/Downloads/medora-dashboard/server
+
+
+
+~/Downloads/env/bin/python main.py

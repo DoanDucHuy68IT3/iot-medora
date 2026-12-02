@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32 Network Telemetry Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/api/network/network.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="title-group">
+        <div class="status-dot" id="liveDot"></div>
+        <div>
+          <h2>ESP32 Wi-Fi Telemetry & AI Analytics</h2>
+          <p class="subtitle">Hệ thống giám sát chất lượng tín hiệu và dự báo kết nối thời gian thực</p>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="/api/network/download-csv">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Tải CSV Dataset
+        </a>
+        <button class="btn btn-outline-danger" onclick="clearCSV()">Xóa dữ liệu cũ</button>
+      </div>
+    </header>
+
+    <!-- Khu vực KPI Cards -->
+    <div class="grid">
+      <div class="card">
+        <div class="label">Thiết bị / Mẫu</div>
+        <div class="val" id="dev_sample">--</div>
+      </div>
+      <div class="card">
+        <div class="label">RSSI / SNR</div>
+        <div class="val text-blue" id="rssi_snr">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Kênh / Tần số</div>
+        <div class="val" id="chan_freq">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Ping Gateway / Jitter</div>
+        <div class="val text-emerald" id="ping_jitter">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Ping Internet</div>
+        <div class="val" id="inet_ping">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Packet Loss</div>
+        <div class="val" id="pkt_loss">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Chất lượng mạng</div>
+        <div class="val"><span class="badge" id="quality">--</span></div>
+      </div>
+      <div class="card">
+        <div class="label">Nguy cơ rớt mạng</div>
+        <div class="val" id="risk">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Dự đoán RSSI (5s)</div>
+        <div class="val text-indigo" id="pred_rssi">--</div>
+      </div>
+      <div class="card">
+        <div class="label">Nhiệt độ Chip</div>
+        <div class="val" id="temp">--</div>
+      </div>
+    </div>
+
+    <!-- Khu vực Đồ thị -->
+    <div class="charts-row">
+      <div class="chart-box">
+        <div class="chart-header">
+          <h4>Cường độ sóng RSSI (dBm)</h4>
+          <span class="chart-tag tag-blue">Thời gian thực (40 mẫu)</span>
+        </div>
+        <canvas id="rssiCanvas" width="540" height="260"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <div class="chart-header">
+          <h4>Độ trễ Ping Gateway (ms)</h4>
+          <span class="chart-tag tag-emerald">Phản hồi Router</span>
+        </div>
+        <canvas id="pingCanvas" width="540" height="260"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function drawLineChart(canvasId, values, minVal, maxVal, strokeColor, fillRgba, unit) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const padL = 48, padR = 16, padT = 18, padB = 26;
+      const w = canvas.width - padL - padR;
+      const h = canvas.height - padT - padB;
+
+      // Vẽ đường lưới ngang (Grid lines) màu xám nhạt hiện đại
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 11px Inter, sans-serif';
+      ctx.lineWidth = 1;
+
+      for (let i = 0; i <= 4; i++) {
+        let val = maxVal - (i * (maxVal - minVal) / 4);
+        let y = padT + (i / 4) * h;
+        ctx.beginPath();
+        ctx.setLineDash([4, 4]);
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + w, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillText(Math.round(val) + unit, 6, y + 4);
+      }
+
+      if (values.length < 2) return;
+
+      // Tính tọa độ các điểm
+      const points = values.map((val, i) => {
+        let x = padL + (i / 39) * w;
+        let v = Math.max(minVal, Math.min(maxVal, val));
+        let y = padT + ((maxVal - v) / (maxVal - minVal)) * h;
+        return { x, y };
+      });
+
+      // Đổ màu Gradient dưới đường biểu đồ
+      const grad = ctx.createLinearGradient(0, padT, 0, padT + h);
+      grad.addColorStop(0, fillRgba);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+
+      ctx.beginPath();
+      points.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.lineTo(points[points.length - 1].x, padT + h);
+      ctx.lineTo(points[0].x, padT + h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Vẽ đường chính
+      ctx.beginPath();
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      points.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+      ctx.stroke();
+
+      // Vẽ điểm tròn ở mẫu mới nhất
+      const last = points[points.length - 1];
+      ctx.beginPath();
+      ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = strokeColor;
+      ctx.stroke();
+    }
+
+    async function clearCSV() {
+      if (confirm('Bạn có chắc muốn xóa dữ liệu CSV cũ để thu thập lại từ đầu?')) {
+        await fetch('/api/network/clear-csv', { method: 'DELETE' });
+        updateDashboard();
+      }
+    }
+
+    async function updateDashboard() {
+      try {
+        const res = await fetch('/api/network/latest');
+        const json = await res.json();
+        if (!json.data) return;
+        const d = json.data;
+
+        document.getElementById('dev_sample').innerText = `${d.device_id} (#${d.sample})`;
+        document.getElementById('rssi_snr').innerText = `${d.rssi} dBm / ${d.snr} dB`;
+        document.getElementById('chan_freq').innerText = `CH ${d.channel} (${d.frequency} MHz)`;
+        document.getElementById('ping_jitter').innerText = `${d.gw_ping_ms} / ${d.jitter_ms} ms`;
+        document.getElementById('inet_ping').innerText = `${d.inet_ping_ms} ms`;
+        document.getElementById('pkt_loss').innerText = `${d.packet_loss} %`;
+
+        // Badge Chất lượng mạng đổi màu tự động
+        const qEl = document.getElementById('quality');
+        const qText = d.quality_label === 'Tot' ? 'Tốt' : (d.quality_label === 'Trung_binh' ? 'Trung bình' : d.quality_label);
+        qEl.innerText = qText;
+        qEl.className = 'badge ' + (
+          (d.quality_label === 'Tot' || d.quality_label === 'Tốt') ? 'badge-success' :
+          (d.quality_label === 'Trung_binh' || d.quality_label === 'Trung bình') ? 'badge-warning' : 'badge-danger'
+        );
+
+        // Nguy cơ rớt mạng đổi màu cảnh báo
+        const riskEl = document.getElementById('risk');
+        riskEl.innerText = `${d.disconnect_risk} %`;
+        riskEl.style.color = d.disconnect_risk >= 50 ? '#dc2626' : (d.disconnect_risk >= 25 ? '#d97706' : '#0f172a');
+
+        const predRssi = d.pred_rssi_5s !== undefined ? d.pred_rssi_5s : d.rssi;
+        document.getElementById('pred_rssi').innerText = `${predRssi} dBm`;
+        document.getElementById('temp').innerText = `${d.chip_temp_c} °C`;
+
+        const rssiArr = json.history.map(item => item.rssi);
+        const pingArr = json.history.map(item => item.gw_ping_ms);
+
+        drawLineChart('rssiCanvas', rssiArr, -100, -15, '#2563eb', 'rgba(37, 99, 235, 0.18)', '');
+        drawLineChart('pingCanvas', pingArr, 0, 80, '#10b981', 'rgba(16, 185, 129, 0.18)', 'ms');
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    setInterval(updateDashboard, 1000);
+    updateDashboard();
+  </script>
+</body>
+</html>

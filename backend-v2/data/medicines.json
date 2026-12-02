@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1,
+    "userId": 0,
+    "name": "1",
+    "dosageQuantity": 1,
+    "dosageTime": "08:00:00",
+    "endTime": "09:00:00",
+    "expiryDate": "",
+    "description": ""
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "name": "1",
+    "dosageQuantity": 1,
+    "dosageTime": "08:00:00",
+    "endTime": "09:00:00",
+    "expiryDate": "",
+    "description": ""
+  },
+  {
+    "id": 3,
+    "userId": 1,
+    "name": "21",
+    "dosageQuantity": 1,
+    "dosageTime": "18:28:00",
+    "endTime": "18:29:00",
+    "expiryDate": "",
+    "description": ""
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "name": "121212",
+    "dosageQuantity": 1,
+    "dosageTime": "18:30:00",
+    "endTime": "18:31:00",
+    "expiryDate": "",
+    "description": ""
+  },
+  {
+    "id": 5,
+    "userId": 1,
+    "name": "1234",
+    "dosageQuantity": 1,
+    "dosageTime": "18:37:00",
+    "endTime": "18:38:00",
+    "expiryDate": "",
+    "description": ""
+  },
+  {
+    "id": 6,
+    "userId": 1,
+    "name": "11213131212121",
+    "dosageQuantity": 1,
+    "dosageTime": "18:39:00",
+    "endTime": "18:40:00",
+    "expiryDate": "",
+    "description": ""
+  }
+]
